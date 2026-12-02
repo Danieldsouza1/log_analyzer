@@ -1,7 +1,7 @@
 from log_parser import parse_line
 from detector import is_risky
 from detector import is_risky, is_after_hours
-
+from database import create_connection, insert_entries
 # Initialize counters for the manager (the loop)
 parsed = 0
 skipped = 0
@@ -28,6 +28,15 @@ print("After-hours activity:")
 for entry in entries:
     if is_after_hours(entry):
         print(entry.timestamp, entry.user, entry.command)
+
+conn = create_connection()
+insert_entries(conn, entries)
+
+print("Commands per user:")
+for row in conn.execute("SELECT user, COUNT(*) FROM entries GROUP BY user"):
+    print(row)
+
+conn.close()
         
 # Print final tallies
 print(f"Total parsed: {parsed}")
